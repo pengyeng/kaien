@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sum Calculator</title>
+    <style>
+      body { font-family: sans-serif; margin: 2rem; }
+      label { display: block; margin-bottom: 0.5rem; }
+      input { padding: 0.3rem; }
+      #result { margin-top: 1rem; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h1>Sum Calculator</h1>
+    <form id="sum-form">
+      <label>Number 1: <input type="number" id="number1" step="any" required /></label>
+      <label>Number 2: <input type="number" id="number2" step="any" required /></label>
+      <button type="submit">Calculate</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+      const form = document.getElementById("sum-form");
+      const output = document.getElementById("result");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const body = {
+          number1: document.getElementById("number1").value,
+          number2: document.getElementById("number2").value,
+        };
+
+        try {
+          const response = await fetch("/api/sum", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await response.json();
+          output.textContent = response.ok
+            ? `Result: ${data.result}`
+            : `Error: ${data.error}`;
+        } catch (error) {
+          output.textContent = `Error: ${error.message}`;
+        }
+      });
+    </script>
+  </body>
+</html>
