@@ -1,17 +1,40 @@
 # main.py
 
+import json
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+from urllib.parse import urlparse
+
 from calculate import calculate
 
-# Ask for the user's name first
-user_name = input("Please enter your name: ")
-print(f"Hello, {user_name}! Let's do some calculation.\n")
+HOST = "0.0.0.0"
+PORT = 8000
 
-# Get input numbers from the user
-first_num = float(input("Enter first number: "))
-second_num = float(input("Enter second number: "))
 
-# Call the function from calculated.py
-result = calculate(first_num, second_num)
+class AppHandler(SimpleHTTPRequestHandler):
+    def do_POST(self):
+        if urlparse(self.path).path != "/api/sum":
+            self.send_error(404, "Not Found")
+            return
 
-# Print the personalized result
-print(f"\n{user_name}, the sum of {first_num} and {second_num} is: {result}")
+        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            payload = json.loads(self.rfile.read(length) or "{}")
+            result = calculate(float(payload["number1"]), float(payload["number2"]))
+        except (ValueError, TypeError, KeyError):
+            self._send_json(400, {"error": "number1 and number2 must be numbers"})
+            return
+
+        self._send_json(200, {"result": result})
+
+    def _send_json(self, status, body):
+        data = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+if __name__ == "__main__":
+    print(f"Serving on http://{HOST}:{PORT}")
+    HTTPServer((HOST, PORT), AppHandler).serve_forever()
