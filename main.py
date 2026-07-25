@@ -4,7 +4,7 @@ from calculate import calculate
 
 # Ask for the user's name first
 user_name = input("Please enter your name: ")
-print(f"Hello, {user_name}! Let's calculate a sum.\n")
+print(f"Hello, {user_name}! Let's do some calculation.\n")
 
 # Get input numbers from the user
 first_num = float(input("Enter first number: "))
